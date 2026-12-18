@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Daimler Super V8 Puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e4da,#121418);--panel:light-dark(#f6f2ea,#1c1f25);--table:light-dark(#d6dae0,#5b626d);--ink:light-dark(#1b1d22,#ece8df);--muted:light-dark(#6a665e,#9b978e);--line:light-dark(#c9c1b2,#363b45);--accent:#b8913f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font:600 24px/1.05 "Cormorant Garamond",Georgia,serif;margin:0}
+h1 small{display:block;font:400 12px/1.3 Inter,sans-serif;color:var(--muted);margin-top:2px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+select,button{font:600 14px Inter,sans-serif;min-height:40px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#14120e}
+select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stat{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
+@media(max-width:600px){header{gap:6px 10px;padding:8px 10px}h1{font-size:20px}h1 small{display:none}.ctl{margin-left:0;width:100%;gap:6px}select,button{padding:5px 8px;min-height:38px;font-size:13px}}
+#wrap{position:absolute;left:0;right:0;bottom:0;top:64px}
+canvas{display:block;touch-action:none;width:100%;height:100%}
+#win{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,11,14,.5)}
+#win.show{display:flex}
+.card{background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:24px 28px;text-align:center;max-width:88%}
+.card h2{font:600 34px/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 8px}
+.card p{margin:0 0 16px;color:var(--muted)}
+.card div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#home{position:fixed;inset:0;z-index:10;overflow-y:auto;background:var(--bg);-webkit-user-select:text;user-select:text}
+#home[hidden]{display:none}
+.hero{background:linear-gradient(#eef0f3,#b7bec8);color:#14171c;padding:30px 18px 34px;text-align:center}
+.hero h2{font:600 clamp(40px,10vw,64px)/1.02 "Cormorant Garamond",Georgia,serif;margin:0}
+.hero p{margin:10px auto 0;max-width:34em;color:#3b4250}
+.hero img{display:block;width:min(100%,900px);margin:20px auto 4px;aspect-ratio:1000/360}
+.lv{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.lv button{min-width:118px;min-height:56px;font-size:16px;background:#b8913f;border-color:#b8913f;color:#14120e}
+.lv button span{display:block;font-weight:400;font-size:12px}
+.lv #resume{background:#14171c;border-color:#14171c;color:#f1ede4}
+.lv #resume[hidden]{display:none}
+.hero .hint{font-size:13px;color:#4d5564;margin-top:14px}
+.sec{max-width:900px;margin:0 auto;padding:28px 18px 8px}
+.sec h3{font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
+.sec ol{padding-left:22px;margin:0}.sec li{margin:6px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts div{background:var(--panel);padding:12px 14px}
+.facts b{display:block;font-size:20px}
+.facts span{font-size:13px;color:var(--muted)}
+.sec p{margin:12px 0 0}
+footer{font-size:13px;color:var(--muted);padding:24px 18px 36px;text-align:center}
+</style>
+<div id="home">
+  <noscript><p style="margin:0;padding:14px 18px;background:#b8913f;color:#14120e;font-weight:600;text-align:center">Diese Vorschau kann das Puzzle nicht starten. Öffne die Datei in einem Browser wie Chrome oder Safari, oder nutze den geteilten Link.</p></noscript>
+  <section class="hero">
+    <h2>Daimler Super V8</h2>
+    <p>Das Puzzle zur britischen Luxuslimousine, dem Jaguar XJ der Baureihe X308. Zieh die Teile an ihren Platz, bis das Auto komplett ist.</p>
+    <img id="heroImg" alt="Illustration eines schwarzen Daimler Super V8 in Seitenansicht">
+    <div class="lv">
+      <button type="button" id="resume" hidden>Weiterspielen<span>dein Spielstand</span></button>
+      <button type="button" data-lv="0">Leicht<span>ca. 18 Teile</span></button>
+      <button type="button" data-lv="1">Mittel<span>ca. 36 Teile</span></button>
+      <button type="button" data-lv="2">Schwer<span>ca. 60 Teile</span></button>
+    </div>
+    <p class="hint">Tipp: Handy quer halten, dann wird das Auto größer.</p>
+  </section>
+  <section class="sec">
+    <h3>So geht's</h3>
+    <ol>
+      <li>Schwierigkeit wählen.</li>
+      <li>Teile mit dem Finger in den grauen Umriss des Autos ziehen.</li>
+      <li>Liegt ein Teil nah genug an seinem Platz, rastet es ein.</li>
+      <li>„Vorschau“ blendet das fertige Bild schwach ein, falls du nicht weiterkommst.</li>
+      <li>Wer schafft es mit der besten Zeit und den wenigsten Zügen?</li>
+    </ol>
+  </section>
+  <section class="sec">
+    <h3>Steckbrief</h3>
+    <div class="facts">
+      <div><b>1997–2002</b><span>gebaut in Coventry, England</span></div>
+      <div><b>4,0 l V8</b><span>mit Kompressor (AJ-V8)</span></div>
+      <div><b>375 PS</b><span>und 525 Nm Drehmoment</span></div>
+      <div><b>5-Gang</b><span>Automatik, Hinterradantrieb</span></div>
+    </div>
+    <p>Der X308 war die erste Jaguar-Limousine mit V8-Motor. Der Daimler Super V8 war die edelste Version mit Kompressor. In Nordamerika hieß das vergleichbare Modell Jaguar Vanden Plas.</p>
+  </section>
+  <footer>Das Bild ist eine Zeichnung, kein Originalfoto. Daten: Jaguar XJ (X308) auf Wikipedia und Fahrzeugkataloge.</footer>
+</div>
+<header id="hdr">
+  <button id="back" type="button" aria-label="Zur Startseite">← Start</button>
+  <h1>Daimler Super V8 <small>Jaguar XJ, Baureihe X308</small></h1>
+  <div class="ctl">
+    <span class="stat" id="stat">0/0 · 00:00</span>
+    <select id="level" aria-label="Schwierigkeit">
+      <option value="0">Leicht · 18</option>
+      <option value="1" selected>Mittel · 36</option>
+      <option value="2">Schwer · 60</option>
+    </select>
+    <button id="prev" type="button">Vorschau</button>
+    <button id="shuf" type="button">Neu</button>
+  </div>
+</header>
+<div id="wrap">
+  <canvas id="cv" aria-label="Puzzlefläche"></canvas>
+  <div id="win"><div class="card"><h2>Geschafft!</h2><p id="winTxt"></p><div><button id="again" type="button">Nochmal</button><button id="home2" type="button">Startseite</button></div></div></div>
+</div>
+<script>
+{
+const CW=1000, CH=360, R=2;
+const LEVELS=[[6,3],[9,4],[12,5]];
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+
+/* ---------- Das Auto malen ---------- */
+function bodyPath(g){
+  g.beginPath();
+  g.moveTo(60,288);
+  g.lineTo(42,280);
+  g.quadraticCurveTo(28,270,28,245);
+  g.lineTo(30,205);
+  g.quadraticCurveTo(34,180,62,172);
+  g.quadraticCurveTo(150,160,262,156);
+  g.quadraticCurveTo(330,110,400,96);
+  g.quadraticCurveTo(480,84,580,88);
+  g.quadraticCurveTo(640,92,700,148);
+  g.quadraticCurveTo(800,158,880,164);
+  g.quadraticCurveTo(940,168,962,184);
+  g.quadraticCurveTo(978,200,978,235);
+  g.lineTo(975,262);
+  g.quadraticCurveTo(970,282,940,288);
+  g.lineTo(862,292);
+  g.arc(790,292,72,0,Math.PI,true);
+  g.lineTo(282,292);
+  g.arc(210,292,72,0,Math.PI,true);
+  g.closePath();
+}
+function glassPath(g){
+  g.beginPath();
+  g.moveTo(290,157);
+  g.quadraticCurveTo(345,118,405,104);
+  g.quadraticCurveTo(480,94,575,97);
+  g.quadraticCurveTo(628,101,680,150);
+  g.closePath();
+}
+function chromeGrad(g,x0,y0,x1,y1){
+  const k=g.createLinearGradient(x0,y0,x1,y1);
+  k.addColorStop(0,'#ffffff');k.addColorStop(.45,'#9aa1aa');k.addColorStop(.55,'#5f666f');k.addColorStop(1,'#eef1f4');
+  return k;
+}
+function glow(g,x,y,rx,ry,a){
+  g.save();g.translate(x,y);g.scale(rx/ry,1);
+  const r=g.createRadialGradient(0,0,0,0,0,ry);
+  r.addColorStop(0,'rgba(235,240,248,'+a+')');r.addColorStop(1,'rgba(235,240,248,0)');
+  g.fillStyle=r;g.beginPath();g.arc(0,0,ry,0,7);g.fill();g.restore();
+}
+function wheel(g,cx,cy){
+  const tg=g.createRadialGradient(cx,cy,40,cx,cy,61);
+  tg.addColorStop(0,'#2c2e32');tg.addColorStop(.5,'#141518');tg.addColorStop(1,'#050506');
+  g.beginPath();g.arc(cx,cy,60,0,7);g.fillStyle=tg;g.fill();
+  g.beginPath();g.arc(cx,cy,52,Math.PI*1.05,Math.PI*1.65);g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=5;g.stroke();
+  g.beginPath();g.arc(cx,cy,43,0,7);g.fillStyle='#0b0c0e';g.fill();
+  const dg=g.createRadialGradient(cx,cy,8,cx,cy,34);
+  dg.addColorStop(0,'#9aa0a7');dg.addColorStop(.7,'#62676e');dg.addColorStop(1,'#3a3e44');
+  g.beginPath();g.arc(cx,cy,33,0,7);g.fillStyle=dg;g.fill();
+  g.save();g.translate(cx,cy);
+  g.save();g.rotate(-.7);g.fillStyle='#1d1f23';g.fillRect(-10,-35,20,15);g.restore();
+  for(let i=0;i<10;i++){
+    g.save();g.rotate(i*Math.PI/5+(i%2?.12:-.12));
+    const sg=g.createLinearGradient(-6,0,6,0);
+    sg.addColorStop(0,'#737a83');sg.addColorStop(.5,'#f5f7f9');sg.addColorStop(1,'#8f969e');
+    g.beginPath();g.moveTo(-3,10);g.lineTo(-4.8,39.5);g.lineTo(4.8,39.5);g.lineTo(3,10);g.closePath();
+    g.fillStyle=sg;g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.6;g.stroke();
+    g.restore();
+  }
+  g.restore();
+  g.beginPath();g.arc(cx,cy,41.5,0,7);g.strokeStyle=chromeGrad(g,cx-40,cy-40,cx+40,cy+40);g.lineWidth=4;g.stroke();
+  g.beginPath();g.arc(cx,cy,39,0,7);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;g.stroke();
+  const hg=g.createRadialGradient(cx-3,cy-4,1,cx,cy,13);
+  hg.addColorStop(0,'#ffffff');hg.addColorStop(1,'#80878f');
+  g.beginPath();g.arc(cx,cy,12.5,0,7);g.fillStyle=hg;g.fill();
+  g.beginPath();g.arc(cx,cy,6,0,7);g.fillStyle='#101113';g.fill();
+  g.beginPath();g.arc(cx,cy,6,0,7);g.strokeStyle='#c9ced4';g.lineWidth=1;g.stroke();
+}
+function strip(g,x0,x1,y){
+  g.fillStyle='#050506';g.fillRect(x0,y,x1-x0,9);
+  g.fillStyle=chromeGrad(g,0,y+3,0,y+6);g.fillRect(x0,y+3,x1-x0,3);
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x0,y,x1-x0,1);
+}
+function paintCar(){
+  const c=document.createElement('canvas');c.width=CW*R;c.height=CH*R;
+  const g=c.getContext('2d');g.scale(R,R);
+  g.fillStyle='#020203';
+  for(const x of [210,790]){g.beginPath();g.arc(x,292,70,Math.PI,0);g.closePath();g.fill();}
+  // Lack: schwarz mit Himmel oben, Horizontlinie in der Mitte, Boden unten
+  const bg=g.createLinearGradient(0,86,0,292);
+  [[0,'#8d949e'],[.06,'#3d4149'],[.2,'#15171b'],[.33,'#0b0c0f'],[.39,'#4b515b'],[.42,'#9aa1ab'],[.45,'#1c1e23'],[.58,'#08090b'],[.62,'#30343b'],[.645,'#040405'],[.85,'#0a0b0d'],[1,'#202226']].forEach(s=>bg.addColorStop(...s));
+  bodyPath(g);g.fillStyle=bg;g.fill();
+
+  g.save();bodyPath(g);g.clip();
+  // Glanz auf Kofferraum- und Motorhaube
+  g.beginPath();g.moveTo(40,178);g.quadraticCurveTo(150,160,262,157);
+  g.moveTo(702,150);g.quadraticCurveTo(800,160,880,166);g.quadraticCurveTo(935,170,958,186);
+  g.strokeStyle='rgba(205,215,230,.45)';g.lineWidth=7;g.stroke();
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.stroke();
+  // Lichtkante rundum
+  bodyPath(g);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=3;g.stroke();
+  // Glanzlichter
+  g.globalCompositeOperation='lighter';
+  glow(g,830,177,130,9,.28);glow(g,190,175,120,8,.24);glow(g,500,172,280,5,.14);
+  glow(g,620,215,320,4,.12);glow(g,905,168,60,6,.35);glow(g,120,163,70,5,.3);
+  glow(g,330,268,140,10,.06);glow(g,620,268,160,10,.06);
+  g.globalCompositeOperation='source-over';
+  // Radlauf-Kanten
+  for(const x of [210,790]){g.beginPath();g.arc(x,292,73,Math.PI,0);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;g.stroke();}
+  // Fenster
+  g.save();glassPath(g);g.clip();
+  const gg=g.createLinearGradient(0,95,0,158);
+  gg.addColorStop(0,'#66707d');gg.addColorStop(.45,'#1f242c');gg.addColorStop(1,'#060708');
+  g.fillStyle=gg;g.fillRect(280,90,410,70);
+  g.fillStyle='rgba(0,0,0,.5)';
+  g.beginPath();g.ellipse(430,132,16,20,0,0,7);g.fill();
+  g.beginPath();g.ellipse(585,130,16,20,0,0,7);g.fill();
+  g.fillStyle='rgba(255,255,255,.14)';
+  g.beginPath();g.moveTo(385,98);g.lineTo(425,98);g.lineTo(362,160);g.lineTo(322,160);g.fill();
+  g.beginPath();g.moveTo(560,95);g.lineTo(590,95);g.lineTo(528,160);g.lineTo(506,160);g.fill();
+  g.fillStyle='#030304';
+  g.fillRect(482,90,12,70);
+  g.fillRect(343,90,5,70);
+  g.restore();
+  glassPath(g);g.strokeStyle=chromeGrad(g,0,95,0,160);g.lineWidth=3.2;g.stroke();
+  // Spiegel
+  g.beginPath();g.ellipse(666,146,15,8,-.15,0,7);g.fillStyle='#0b0c0e';g.fill();
+  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.stroke();
+  // Türfugen
+  for(const [a,b] of [[[698,152],[708,290]],[[488,157],[488,292]],[[296,157],[284,292]]]){
+    g.beginPath();g.moveTo(...a);g.lineTo(...b);g.strokeStyle='rgba(0,0,0,.9)';g.lineWidth=1.6;g.stroke();
+    g.beginPath();g.moveTo(a[0]+1.5,a[1]);g.lineTo(b[0]+1.5,b[1]);g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;g.stroke();
+  }
+  // Türgriffe
+  for(const x of [640,440]){
+    g.beginPath();g.roundRect?g.roundRect(x,181,30,6,3):g.rect(x,181,30,6);
+    g.fillStyle=chromeGrad(g,0,181,0,187);g.fill();
+  }
+  // Leisten
+  strip(g,20,140,242);strip(g,286,714,244);strip(g,866,985,242);
+  // Rückleuchte
+  const tl=g.createLinearGradient(24,0,48,0);
+  tl.addColorStop(0,'#3d0305');tl.addColorStop(.6,'#b8161b');tl.addColorStop(1,'#ff4a4e');
+  g.fillStyle=tl;g.fillRect(24,190,22,40);
+  g.fillStyle='#e8962e';g.fillRect(24,214,22,6);
+  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(40,192,3,36);
+  // Scheinwerfer und Blinker
+  const hl=g.createRadialGradient(964,197,1,966,200,14);
+  hl.addColorStop(0,'#ffffff');hl.addColorStop(.55,'#d9e1ea');hl.addColorStop(1,'#59636f');
+  g.beginPath();g.ellipse(968,200,14,10,0,0,7);g.fillStyle=hl;g.fill();
+  g.strokeStyle=chromeGrad(g,0,190,0,210);g.lineWidth=1.8;g.stroke();
+  g.fillStyle='#e8962e';g.fillRect(960,224,20,7);
+  g.restore();
+
+  wheel(g,210,292);wheel(g,790,292);
+  return c;
+}
+const car=paintCar();
+const sil=document.createElement('canvas');sil.width=car.width;sil.height=car.height;
+{const s=sil.getContext('2d');s.drawImage(car,0,0);s.globalCompositeOperation='source-in';s.fillStyle='#2c3138';s.fillRect(0,0,sil.width,sil.height);}
+
+/* ---------- Puzzleteile ---------- */
+let cols,rows,cw,ch,T,pad,HE,VE,pieces=[],level=1;
+function tabEdge(g,x0,y0,x1,y1,s){
+  if(!s){g.lineTo(x1,y1);return;}
+  const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+  const P=(a,b)=>{const al=L/2+(a-.5)*T,pb=b*T*s;return [x0+ux*al+nx*pb,y0+uy*al+ny*pb];};
+  g.lineTo(...P(.36,0));
+  [[[.40,0],[.43,.03],[.42,.07]],[[.40,.12],[.35,.27],[.5,.27]],[[.65,.27],[.60,.12],[.58,.07]],[[.57,.03],[.60,0],[.64,0]]]
+    .forEach(([a,b,c])=>g.bezierCurveTo(...P(...a),...P(...b),...P(...c)));
+  g.lineTo(x1,y1);
+}
+function piecePath(g,r,c){
+  g.beginPath();g.moveTo(0,0);
+  tabEdge(g,0,0,cw,0,r>0?HE[r][c]:0);
+  tabEdge(g,cw,0,cw,ch,c<cols-1?-VE[r][c+1]:0);
+  tabEdge(g,cw,ch,0,ch,r<rows-1?-HE[r+1][c]:0);
+  tabEdge(g,0,ch,0,0,c>0?VE[r][c]:0);
+  g.closePath();
+}
+function build(lv,edges){
+  level=lv;[cols,rows]=LEVELS[lv];cw=CW/cols;ch=CH/rows;T=Math.min(cw,ch);pad=Math.ceil(T*.3)+2;
+  const rnd=()=>Math.random()<.5?1:-1;
+  if(edges){HE=edges.H;VE=edges.V;}
+  else{
+    HE=Array.from({length:rows+1},()=>Array.from({length:cols},rnd));
+    VE=Array.from({length:rows},()=>Array.from({length:cols+1},rnd));
+  }
+  pieces=[];
+  const pw=cw+2*pad,ph=ch+2*pad,W=Math.ceil(pw*R),H=Math.ceil(ph*R);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const pc=document.createElement('canvas');pc.width=W;pc.height=H;
+    const g=pc.getContext('2d',{willReadFrequently:true});
+    g.scale(R,R);g.translate(pad,pad);
+    g.save();piecePath(g,r,c);g.clip();g.drawImage(car,-c*cw,-r*ch,CW,CH);g.restore();
+    g.globalCompositeOperation='source-atop';
+    piecePath(g,r,c);g.lineWidth=1.8;g.strokeStyle='rgba(0,0,0,.6)';g.stroke();
+    g.lineWidth=.8;g.strokeStyle='rgba(255,255,255,.45)';g.stroke();
+    const d=g.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);let n=0;
+    for(let i=0;i<a.length;i++){a[i]=d[i*4+3];if(a[i]>40)n++;}
+    if(n<.03*cw*ch*R*R)continue;
+    pieces.push({cv:pc,a,W,H,r,c,tx:c*cw-pad,ty:r*ch-pad,x:0,y:0,placed:false});
+  }
+}
+
+/* ---------- Layout ---------- */
+let vw,vh,dpr,world={W:1120,H:900},scale=1,offX=0,offY=0,ox=60,oy=40;
+function layout(){
+  $('wrap').style.top=$('hdr').offsetHeight+'px';
+  vw=$('wrap').clientWidth;vh=$('wrap').clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+  const asp=vw/vh;let W=1120,H;
+  if(asp>=1){H=820;W=Math.max(1120,H*asp);H=W/asp;}else{H=Math.min(2400,W/asp);}
+  world={W,H};scale=Math.min(vw/W,vh/H);offX=(vw-W*scale)/2;offY=(vh-H*scale)/2;
+  ox=(W-CW)/2;oy=40;
+  const pw=cw+2*pad,ph=ch+2*pad;
+  for(const p of pieces){
+    if(p.placed){p.x=ox+p.tx;p.y=oy+p.ty;}
+    else{p.x=Math.max(-pad,Math.min(W-pw+pad,p.x));p.y=Math.max(-pad,Math.min(H-ph+pad,p.y));}
+  }
+  dirty();
+}
+function scatter(){
+  const pw=cw+2*pad,ph=ch+2*pad;
+  for(const p of pieces){
+    for(let k=0;k<80;k++){
+      p.x=Math.random()*(world.W-pw);p.y=Math.random()*(world.H-ph);
+      const ix=p.x+pad,iy=p.y+pad;
+      if(ix+cw<ox-12||ix>ox+CW+12||iy+ch<oy-12||iy>oy+CH+12)break;
+    }
+  }
+  for(let i=pieces.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pieces[i],pieces[j]]=[pieces[j],pieces[i]];}
+}
+
+/* ---------- Zeichnen ---------- */
+let preview=false,won=false,moves=0,t0=0,elapsed=0,running=false,queued=false;
+function dirty(){if(!queued){queued=true;requestAnimationFrame(draw);}}
+const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;background:var(--table)';document.body.appendChild(probe);
+function tableColor(){return getComputedStyle(probe).backgroundColor||'#d6dae0';}
+function draw(){
+  queued=false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
+  ctx.translate(offX,offY);ctx.scale(scale,scale);
+  ctx.fillStyle=tableColor();
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,world.W,world.H,18):ctx.rect(0,0,world.W,world.H);ctx.fill();
+  ctx.globalAlpha=.22;ctx.drawImage(sil,ox,oy,CW,CH);ctx.globalAlpha=1;
+  if(preview){ctx.globalAlpha=.3;ctx.drawImage(car,ox,oy,CW,CH);ctx.globalAlpha=1;}
+  const pw=(p)=>p.W/R,ph=(p)=>p.H/R;
+  for(const p of pieces)if(p.placed)ctx.drawImage(p.cv,p.x,p.y,pw(p),ph(p));
+  for(const p of pieces){
+    if(p.placed)continue;
+    if(drag&&drag.p===p){ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;}
+    ctx.drawImage(p.cv,p.x,p.y,pw(p),ph(p));
+    if(drag&&drag.p===p)ctx.restore();
+  }
+  if(won)ctx.drawImage(car,ox,oy,CW,CH);
+}
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60|0).padStart(2,'0');
+function stat(){
+  const sec=running?(elapsed+(Date.now()-t0)/1000):elapsed;
+  $('stat').textContent=pieces.filter(p=>p.placed).length+'/'+pieces.length+' · '+fmt(sec);
+}
+setInterval(stat,500);
+
+/* ---------- Bedienung ---------- */
+let drag=null;
+function toWorld(e){const b=cv.getBoundingClientRect();return [(e.clientX-b.left-offX)/scale,(e.clientY-b.top-offY)/scale];}
+function hit(p,wx,wy){
+  const lx=Math.floor((wx-p.x)*R),ly=Math.floor((wy-p.y)*R);
+  return lx>=0&&ly>=0&&lx<p.W&&ly<p.H&&p.a[ly*p.W+lx]>40;
+}
+cv.addEventListener('pointerdown',e=>{
+  if(won)return;
+  const [wx,wy]=toWorld(e);let i=-1;
+  for(let k=pieces.length-1;k>=0;k--){const p=pieces[k];if(!p.placed&&hit(p,wx,wy)){i=k;break;}}
+  if(i<0)for(let k=pieces.length-1;k>=0;k--){const p=pieces[k];
+    if(!p.placed&&wx>p.x+pad-6&&wx<p.x+pad+cw+6&&wy>p.y+pad-6&&wy<p.y+pad+ch+6){i=k;break;}}
+  if(i<0)return;
+  const p=pieces.splice(i,1)[0];pieces.push(p);
+  drag={p,dx:wx-p.x,dy:wy-p.y,id:e.pointerId};
+  cv.setPointerCapture(e.pointerId);
+  if(!running){running=true;t0=Date.now();}
+  dirty();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const [wx,wy]=toWorld(e),p=drag.p;
+  p.x=Math.max(-pad-cw/2,Math.min(world.W-pad-cw/2,wx-drag.dx));
+  p.y=Math.max(-pad-ch/2,Math.min(world.H-pad-ch/2,wy-drag.dy));
+  dirty();
+});
+function drop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=drag.p,tx=ox+p.tx,ty=oy+p.ty,tol=T*.4;
+  moves++;
+  if(Math.abs(p.x-tx)<tol&&Math.abs(p.y-ty)<tol){p.x=tx;p.y=ty;p.placed=true;}
+  drag=null;
+  if(pieces.every(q=>q.placed))finish();
+  stat();dirty();save();
+}
+cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+
+function finish(){
+  won=true;if(running){elapsed+=(Date.now()-t0)/1000;running=false;}
+  $('winTxt').textContent='Zeit '+fmt(elapsed)+' · '+moves+' Züge';
+  setTimeout(()=>$('win').classList.add('show'),450);
+}
+function newGame(lv){
+  build(lv);won=false;moves=0;elapsed=0;running=false;drag=null;
+  $('win').classList.remove('show');$('level').value=String(lv);
+  layout();scatter();stat();dirty();save();
+}
+$('level').addEventListener('change',e=>newGame(+e.target.value));
+$('shuf').addEventListener('click',()=>newGame(level));
+$('again').addEventListener('click',()=>newGame(level));
+$('prev').addEventListener('click',()=>{preview=!preview;$('prev').classList.toggle('on',preview);dirty();});
+addEventListener('resize',layout);
+new MutationObserver(dirty).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- Spielstand bei Neuladen behalten ---------- */
+function state(){
+  return {level,H:HE,V:VE,moves,elapsed:running?elapsed+(Date.now()-t0)/1000:elapsed,won,
+    p:pieces.map(p=>[p.r,p.c,(p.x-ox)|0,(p.y-oy)|0,p.placed?1:0])};
+}
+function save(){try{localStorage.setItem('dsv8-puzzle',JSON.stringify(state()));}catch(e){}}
+function start(d){
+  if(d&&d.p&&LEVELS[d.level]){
+    build(d.level,{H:d.H,V:d.V});layout();
+    const map=new Map(pieces.map(p=>[p.r+','+p.c,p]));const order=[];
+    for(const [r,c,x,y,pl] of d.p){const p=map.get(r+','+c);if(!p)continue;p.x=ox+x;p.y=oy+y;p.placed=!!pl;if(pl){p.x=ox+p.tx;p.y=oy+p.ty;}order.push(p);}
+    if(order.length===pieces.length)pieces=order;
+    moves=d.moves|0;elapsed=+d.elapsed||0;$('level').value=String(level);
+    if(d.won||pieces.every(p=>p.placed))finish();
+    layout();stat();
+  }else newGame(1);
+  route();
+}
+
+/* ---------- Startseite / Spiel ---------- */
+$('heroImg').src=car.toDataURL('image/png');
+function route(){
+  const play=location.hash==='#spielen';
+  $('home').hidden=play;
+  if(play)layout();
+  else $('resume').hidden=!(pieces.some(p=>p.placed)&&!won);
+}
+function showGame(lv){
+  if(lv!=null)newGame(lv);
+  if(location.hash==='#spielen')route();else location.hash='spielen';
+}
+document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>showGame(+b.dataset.lv)));
+$('resume').addEventListener('click',()=>showGame(null));
+$('back').addEventListener('click',()=>{location.hash='start';});
+$('home2').addEventListener('click',()=>{$('win').classList.remove('show');location.hash='start';});
+addEventListener('hashchange',route);
+let saved=null;try{saved=JSON.parse(localStorage.getItem('dsv8-puzzle'));}catch(e){}
+start(saved);
+}
+</script>
+</body>
+</html>
